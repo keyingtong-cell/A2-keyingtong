@@ -4,12 +4,13 @@ import java.util.List;
 import java.util.Queue;
 
 /**
- * Holds the state and operator management shared by every attraction.
+ * Holds the state, operator management, and waiting-line operations shared by
+ * every attraction.
  *
  * <p>Ride and Show both need an identifier, a name, a batch size, a waiting
  * line, a visit history, an operator, and a cycle counter. Those common parts
  * are defined here once. The class is abstract because the park only contains
- * concrete attractions such as Ride and Show, not a generic Attraction.</p>
+ * concrete attractions such as Ride and Show.</p>
  */
 public abstract class Attraction {
     private final String id;
@@ -132,6 +133,65 @@ public abstract class Attraction {
     }
 
     /**
+     * Adds a visitor to the back of the waiting line.
+     *
+     * @param visitor the visitor joining the line
+     * @throws IllegalArgumentException if the visitor is null
+     */
+    public void joinWaitingLine(Visitor visitor) {
+        if (visitor == null) {
+            throw new IllegalArgumentException("Visitor must not be null.");
+        }
+
+        waitingLine.offer(visitor);
+        System.out.println(visitor.getName() + " joined the line at " + name
+                + " (waiting: " + waitingLine.size() + ").");
+    }
+
+    /**
+     * Removes and returns the visitor at the front of the waiting line.
+     *
+     * @return the next visitor, or null when the line is empty
+     */
+    public Visitor removeNextVisitor() {
+        if (waitingLine.isEmpty()) {
+            System.out.println("No visitor can leave the line at " + name
+                    + " because the line is empty.");
+            return null;
+        }
+
+        Visitor visitor = waitingLine.poll();
+        System.out.println(visitor.getName() + " left the front of the line at " + name + ".");
+        return visitor;
+    }
+
+    /**
+     * Displays every waiting visitor in arrival order.
+     */
+    public void displayWaitingLine() {
+        System.out.println("Waiting line at " + name + " (" + waitingLine.size() + "):");
+        if (waitingLine.isEmpty()) {
+            System.out.println("  [empty]");
+            return;
+        }
+
+        int position = 1;
+        for (Visitor visitor : waitingLine) {
+            System.out.println("  " + position + ". " + visitor);
+            position++;
+        }
+    }
+
+    /**
+     * Returns the number of visitors currently waiting in line.
+     *
+     * @return the waiting-line size
+     */
+    public int getWaitingCount() {
+        return waitingLine.size();
+    }
+
+    /**
      * Returns a one-line summary of the attraction.
      *
      * <p>The concrete class name is included, so Ride and Show inherit this
@@ -147,6 +207,7 @@ public abstract class Attraction {
                 + ", Name=" + name
                 + ", Batch=" + batchSize
                 + ", Operator=" + operatorName
+                + ", Waiting=" + waitingLine.size()
                 + ", Cycles=" + cycleCount + "]";
     }
 }
