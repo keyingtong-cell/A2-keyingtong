@@ -192,6 +192,18 @@ public abstract class Attraction {
     }
 
     /**
+     * Returns a copy of the waiting line in arrival order.
+     *
+     * <p>The returned list is a snapshot, not the internal queue. Callers may
+     * modify it without affecting the attraction's stored state.</p>
+     *
+     * @return a new list containing the waiting visitors
+     */
+    public List<Visitor> getWaitingVisitors() {
+        return new ArrayList<>(waitingLine);
+    }
+
+    /**
      * Records a visitor in the visit history.
      *
      * <p>A repeat visit creates another record, so the same visitor may appear
@@ -242,6 +254,18 @@ public abstract class Attraction {
      */
     public int getHistoryCount() {
         return visitHistory.size();
+    }
+
+    /**
+     * Returns a copy of the visit history in service order.
+     *
+     * <p>The returned list is a snapshot, not the internal list. Callers may
+     * sort or modify it without affecting the attraction's stored state.</p>
+     *
+     * @return a new list containing the visit history
+     */
+    public List<Visitor> getVisitHistory() {
+        return new ArrayList<>(visitHistory);
     }
 
     /**
