@@ -1,11 +1,12 @@
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Queue;
 
 /**
- * Holds the state, operator management, waiting-line operations, and visit
- * history shared by every attraction.
+ * Holds the state, operator management, waiting-line operations, visit
+ * history, and sorted history views shared by every attraction.
  *
  * <p>Ride and Show both need an identifier, a name, a batch size, a waiting
  * line, a visit history, an operator, and a cycle counter. Those common parts
@@ -249,13 +250,44 @@ public abstract class Attraction {
      */
     public void displayVisitHistory() {
         System.out.println("Visit history at " + name + " in service order:");
-        if (visitHistory.isEmpty()) {
+        printHistory(visitHistory);
+    }
+
+    /**
+     * Displays the visit history ordered by age without changing the stored
+     * service order.
+     */
+    public void displayVisitHistoryByAge() {
+        List<Visitor> ordered = new ArrayList<>(visitHistory);
+        Collections.sort(ordered);
+        System.out.println("Visit history at " + name + " ordered by age:");
+        printHistory(ordered);
+    }
+
+    /**
+     * Displays the visit history ordered by name, then ticket type, without
+     * changing the stored service order.
+     */
+    public void displayVisitHistoryByNameAndTicket() {
+        List<Visitor> ordered = new ArrayList<>(visitHistory);
+        Collections.sort(ordered, new VisitorNameTicketComparator());
+        System.out.println("Visit history at " + name + " ordered by name, then ticket type:");
+        printHistory(ordered);
+    }
+
+    /**
+     * Prints history records with numbering, or [empty] when there are none.
+     *
+     * @param visitors the history records to print
+     */
+    private void printHistory(List<Visitor> visitors) {
+        if (visitors.isEmpty()) {
             System.out.println("  [empty]");
             return;
         }
 
         int position = 1;
-        for (Visitor visitor : visitHistory) {
+        for (Visitor visitor : visitors) {
             System.out.println("  " + position + ". " + visitor);
             position++;
         }
