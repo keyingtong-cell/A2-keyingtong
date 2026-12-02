@@ -1,11 +1,11 @@
 /**
- * A park visitor with a ticket type.
+ * A park visitor with a ticket type, ordered naturally by age.
  *
- * <p>Visitor inherits the common identity fields, getters, validation, and
- * {@code toString()} behaviour from {@link Person}, and adds the visitor's
- * ticket type.</p>
+ * <p>Visitors are sorted by age in ascending order. When two visitors have the
+ * same age, their IDs are compared so that the ordering is deterministic and
+ * consistent with equals().</p>
  */
-public class Visitor extends Person {
+public class Visitor extends Person implements Comparable<Visitor> {
     private final String ticketType;
 
     /**
@@ -43,6 +43,36 @@ public class Visitor extends Person {
      */
     public String getTicketType() {
         return ticketType;
+    }
+
+    /**
+     * Orders visitors by age, then by ID when the ages are equal.
+     *
+     * <p>Visitors are ordered from youngest to oldest. If two visitors have the
+     * same age, the visitor with the smaller ID comes first. The ID is used as
+     * the tie-breaker because equals() treats visitors with different IDs as
+     * different people; returning zero for equal ages alone would make
+     * compareTo() inconsistent with equals() and could cause a TreeSet to
+     * discard distinct visitors.</p>
+     *
+     * @param other the visitor to compare with
+     * @return a negative number if this visitor comes first, zero if both
+     *         visitors have the same age and ID, or a positive number if this
+     *         visitor comes later
+     * @throws IllegalArgumentException if the other visitor is null
+     */
+    @Override
+    public int compareTo(Visitor other) {
+        if (other == null) {
+            throw new IllegalArgumentException("Cannot compare a visitor with null.");
+        }
+        if (getAge() < other.getAge()) {
+            return -1;
+        }
+        if (getAge() > other.getAge()) {
+            return 1;
+        }
+        return getId().compareTo(other.getId());
     }
 
     /**
