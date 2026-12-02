@@ -1,0 +1,8 @@
+out/
+*.class
+park-backup.txt
+park-corrupt.txt
+run-output.txt
+.idea/
+*.iml
+A2-keyingtong.zip
