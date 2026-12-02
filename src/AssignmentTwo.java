@@ -13,6 +13,20 @@ import java.util.concurrent.TimeUnit;
  * Demonstrates the park system for Parts 1 through 8.
  */
 public class AssignmentTwo {
+    /**
+     * Prevents this demonstration-only class from being instantiated.
+     */
+    private AssignmentTwo() {
+    }
+
+    /**
+     * Demonstrates all eight parts of the theme park system.
+     *
+     * <p>The console output is the only display for this demonstration, so each
+     * part prints its own heading, actions, and results.</p>
+     *
+     * @param args command-line arguments (not used)
+     */
     public static void main(String[] args) {
         System.out.println("============================================================");
         System.out.println("PART 1 - MODELLING THE PARK'S PEOPLE");

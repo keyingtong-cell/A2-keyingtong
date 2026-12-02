@@ -4,10 +4,16 @@ import java.util.Comparator;
  * Orders visitors by name, then ticket type, then ID.
  *
  * <p>Visitor already has a natural ordering by age through {@code Comparable}.
- * This comparator adds a separate, external ordering by name and ticket type
- * without modifying Visitor, so the natural ordering remains unchanged.</p>
+ * This comparator adds a separate ordering by name and ticket type without
+ * modifying Visitor.</p>
  */
 public class VisitorNameTicketComparator implements Comparator<Visitor> {
+    /**
+     * Creates a comparator for ordering visitors by name and ticket type.
+     */
+    public VisitorNameTicketComparator() {
+    }
+
     /**
      * Compares two visitors by name, then ticket type, then ID.
      *
