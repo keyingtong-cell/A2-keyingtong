@@ -3,7 +3,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Demonstrates the Person, Staff, and Visitor classes for Part 1.
+ * Demonstrates the Person, Staff, Visitor, Attraction, Ride, Show, and Toilet
+ * classes for Parts 1 and 2.
  */
 public class AssignmentTwo {
     public static void main(String[] args) {
@@ -11,7 +12,6 @@ public class AssignmentTwo {
         System.out.println("PART 1 - MODELLING THE PARK'S PEOPLE");
         System.out.println("============================================================");
 
-        // Two staff members: one with a position, one using the default.
         Staff staffWithPosition = new Staff("2001", "Mia Chen", 34, "Ride Operator");
         Staff staffWithDefaultPosition = new Staff("2002", "Noah Patel", 22);
 
@@ -20,7 +20,6 @@ public class AssignmentTwo {
         System.out.println(staffWithPosition);
         System.out.println(staffWithDefaultPosition);
 
-        // Four visitors, including two who are both 12 years old.
         Visitor first = new Visitor("1001", "Ava Brooks", 12, "Child Day Pass");
         Visitor second = new Visitor("1002", "Liam Reed", 35, "Adult Day Pass");
         Visitor third = new Visitor("1003", "Sofia Kim", 19, "Student Pass");
@@ -33,17 +32,14 @@ public class AssignmentTwo {
         System.out.println(third);
         System.out.println(fourth);
 
-        // Equality depends on the concrete type and the ID, not the name.
         System.out.println();
         System.out.println("Equality is based on type and ID:");
         Visitor samePerson = new Visitor("1001", "Ava B.", 12, "Child Day Pass");
         Visitor differentPerson = new Visitor("1005", "Ava Brooks", 12, "Child Day Pass");
-
         System.out.println("first.equals(samePerson): " + first.equals(samePerson));
         System.out.println("hashCode equal: " + (first.hashCode() == samePerson.hashCode()));
         System.out.println("first.equals(differentPerson): " + first.equals(differentPerson));
 
-        // Add the visitors in an intentionally unsorted order.
         List<Visitor> visitors = new ArrayList<>();
         visitors.add(second);
         visitors.add(first);
@@ -64,12 +60,48 @@ public class AssignmentTwo {
             System.out.println("  " + visitor);
         }
 
-        // An invalid ID is rejected by the Person constructor.
         System.out.println();
         try {
             Visitor invalid = new Visitor("A100", "Invalid ID", 20);
         } catch (IllegalArgumentException e) {
             System.out.println("Invalid visitor rejected: " + e.getMessage());
         }
+
+        // Part 2 - attractions, operators, and inspection.
+        System.out.println();
+        System.out.println("============================================================");
+        System.out.println("PART 2 - MODELLING THE PARK'S ATTRACTIONS");
+        System.out.println("============================================================");
+
+        Ride ride = new Ride("R1", "Thunder Run", 4);
+        Show show = new Show("S1", "Starlight Live", 40);
+        Toilet toilet = new Toilet("T1", "North Plaza Restroom");
+        Staff operator = new Staff("2101", "Jordan Lee", 29, "Ride Operator");
+        Staff inspector = new Staff("2102", "Priya Shah", 41, "Safety Inspector");
+
+        ride.assignOperator(operator);
+        show.assignOperator(operator);
+
+        System.out.println();
+        System.out.println("Attraction details:");
+        System.out.println(ride);
+        System.out.println(show);
+        System.out.println(toilet);
+
+        show.removeOperator();
+
+        System.out.println();
+        System.out.println("Show after removing its operator:");
+        System.out.println(show);
+
+        System.out.println();
+        System.out.println("Inspecting the ride and the toilet:");
+        inspector.performInspection(ride, "Passed: restraints, brakes and track checked.");
+        inspector.performInspection(toilet, "Passed: clean and fully stocked.");
+
+        System.out.println();
+        System.out.println("Final inspection status:");
+        System.out.println(ride.getInspectionStatus());
+        System.out.println(toilet.getInspectionStatus());
     }
 }
