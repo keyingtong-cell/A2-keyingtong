@@ -368,6 +368,55 @@ public abstract class Attraction {
     protected abstract String getCannotRunReason();
 
     /**
+     * Restores an operator while loading a backup.
+     *
+     * <p>Package-private because this restore path is only for ParkIO; normal
+     * callers should use assignOperator().</p>
+     *
+     * @param operator the operator to restore
+     */
+    void restoreOperator(Staff operator) {
+        this.operator = operator;
+    }
+
+    /**
+     * Restores one waiting visitor while loading a backup.
+     *
+     * <p>Package-private because this restore path is only for ParkIO.</p>
+     *
+     * @param visitor the waiting visitor to restore
+     */
+    void restoreWaitingVisitor(Visitor visitor) {
+        waitingLine.offer(visitor);
+    }
+
+    /**
+     * Restores one history record while loading a backup.
+     *
+     * <p>Package-private because this restore path is only for ParkIO.</p>
+     *
+     * @param visitor the history visitor to restore
+     */
+    void restoreHistoryVisitor(Visitor visitor) {
+        visitHistory.add(visitor);
+    }
+
+    /**
+     * Restores the saved cycle count while loading a backup.
+     *
+     * <p>Package-private because this restore path is only for ParkIO.</p>
+     *
+     * @param cycleCount the saved cycle count
+     * @throws IllegalArgumentException if the cycle count is negative
+     */
+    void restoreCycleCount(int cycleCount) {
+        if (cycleCount < 0) {
+            throw new IllegalArgumentException("Cycle count must not be negative.");
+        }
+        this.cycleCount = cycleCount;
+    }
+
+    /**
      * Returns a one-line summary of the attraction.
      *
      * @return the attraction summary

@@ -1,16 +1,18 @@
+import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
+import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Saves a park to one comma-separated text file.
+ * Saves and restores a park using one comma-separated text file.
  *
- * <p>Records are grouped in dependency order: attractions first, then their
- * operators, waiting visitors, and visit history. Every string field is checked
- * before writing so the file can be read back by the same simple format.</p>
+ * <p>Records are grouped in dependency order: attractions, operators, waiting
+ * visitors, then visit history. Each line is validated while loading; a bad
+ * line is reported and skipped so the other records can still be restored.</p>
  */
 public class ParkIO {
     private static final String ATTRACTION_RECORD = "ATTRACTION";
@@ -162,5 +164,164 @@ public class ParkIO {
                     + " must not contain a comma or line break: " + value);
         }
         return value;
+    }
+
+    /**
+     * Loads a park from one text file.
+     *
+     * <p>Missing or unreadable files produce an empty park. A malformed line is
+     * reported and skipped without stopping the rest of the load.</p>
+     *
+     * @param file the source file
+     * @return the restored park, or an empty park when loading cannot start
+     * @throws IllegalArgumentException if file is null
+     */
+    public static Park load(File file) {
+        if (file == null) {
+            throw new IllegalArgumentException("File must not be null.");
+        }
+        if (!file.exists()) {
+            System.out.println("Could not restore: file does not exist: "
+                    + file.getAbsolutePath());
+            return new Park();
+        }
+        if (!file.isFile() || !file.canRead()) {
+            System.out.println("Could not restore: file is not readable: "
+                    + file.getAbsolutePath());
+            return new Park();
+        }
+
+        Park restored = new Park();
+        int lineNumber = 0;
+        int badLines = 0;
+
+        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                lineNumber++;
+                if (line.trim().isEmpty()) {
+                    continue;
+                }
+
+                try {
+                    processLine(restored, line);
+                } catch (RuntimeException e) {
+                    badLines++;
+                    System.out.println("Skipped line " + lineNumber + ": " + e.getMessage());
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("Could not read " + file.getAbsolutePath()
+                    + ": " + e.getMessage());
+            return new Park();
+        }
+
+        System.out.println("Restored " + restored.getAttractionCount()
+                + " attraction(s) from " + file.getAbsolutePath()
+                + "; skipped " + badLines + " bad line(s).");
+        return restored;
+    }
+
+    /**
+     * Rebuilds one record and adds it to the restored park.
+     *
+     * @param park the park being restored
+     * @param line one non-empty input line
+     * @throws IllegalArgumentException if the line is malformed
+     */
+    private static void processLine(Park park, String line) {
+        String[] fields = line.split(",", -1);
+        String tag = fields[0].trim();
+
+        if (ATTRACTION_RECORD.equals(tag)) {
+            requireFieldCount(fields, 6, tag);
+            String type = fields[1].trim();
+            String id = fields[2].trim();
+            String name = fields[3].trim();
+            int batchSize = Integer.parseInt(fields[4].trim());
+            int cycleCount = Integer.parseInt(fields[5].trim());
+
+            Attraction attraction;
+            if ("RIDE".equals(type)) {
+                attraction = new Ride(id, name, batchSize);
+            } else if ("SHOW".equals(type)) {
+                attraction = new Show(id, name, batchSize);
+            } else {
+                throw new IllegalArgumentException("Unknown attraction type: " + type);
+            }
+
+            attraction.restoreCycleCount(cycleCount);
+            if (!park.registerAttraction(attraction)) {
+                throw new IllegalArgumentException("Duplicate attraction ID: " + id);
+            }
+            return;
+        }
+
+        if (OPERATOR_RECORD.equals(tag)) {
+            requireFieldCount(fields, 6, tag);
+            Attraction attraction = requireAttraction(park, fields[1]);
+
+            Staff operator = new Staff(fields[2].trim(), fields[3].trim(),
+                    Integer.parseInt(fields[4].trim()), fields[5].trim());
+            attraction.restoreOperator(operator);
+            return;
+        }
+
+        if (QUEUE_RECORD.equals(tag)) {
+            requireFieldCount(fields, 6, tag);
+            Attraction attraction = requireAttraction(park, fields[1]);
+
+            Visitor visitor = new Visitor(fields[2].trim(), fields[3].trim(),
+                    Integer.parseInt(fields[4].trim()), fields[5].trim());
+            attraction.restoreWaitingVisitor(visitor);
+            return;
+        }
+
+        if (HISTORY_RECORD.equals(tag)) {
+            requireFieldCount(fields, 6, tag);
+            Attraction attraction = requireAttraction(park, fields[1]);
+
+            Visitor visitor = new Visitor(fields[2].trim(), fields[3].trim(),
+                    Integer.parseInt(fields[4].trim()), fields[5].trim());
+            attraction.restoreHistoryVisitor(visitor);
+            return;
+        }
+
+        throw new IllegalArgumentException("Unknown record type: " + tag);
+    }
+
+    /**
+     * Rejects a record with the wrong number of fields.
+     *
+     * @param fields the split record
+     * @param expected the required field count
+     * @param tag the record type
+     * @throws IllegalArgumentException if the field count is wrong
+     */
+    private static void requireFieldCount(String[] fields, int expected, String tag) {
+        if (fields.length != expected) {
+            throw new IllegalArgumentException(tag + " record needs " + expected
+                    + " fields but has " + fields.length);
+        }
+    }
+
+    /**
+     * Finds the attraction referenced by a queue, history, or operator record.
+     *
+     * <p>Uses the silent lookup so loading a backup does not print one lookup
+     * message for every record.</p>
+     *
+     * @param park the park being restored
+     * @param attractionIdField the field containing the attraction ID
+     * @return the referenced attraction
+     * @throws IllegalArgumentException if the attraction does not exist
+     */
+    private static Attraction requireAttraction(Park park, String attractionIdField) {
+        String attractionId = attractionIdField.trim();
+        Attraction attraction = park.getAttractionById(attractionId);
+        if (attraction == null) {
+            throw new IllegalArgumentException("Unknown attraction ID: " + attractionId);
+        }
+        return attraction;
     }
 }

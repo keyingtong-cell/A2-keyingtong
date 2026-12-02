@@ -51,7 +51,26 @@ public class Park {
     }
 
     /**
-     * Finds an attraction directly by its identifier.
+     * Looks up an attraction without printing anything.
+     *
+     * <p>Package-private so ParkIO can restore records without filling the
+     * console with lookup messages.</p>
+     *
+     * @param id the identifier to look up
+     * @return the matching attraction, or null when it is not registered
+     */
+    Attraction getAttractionById(String id) {
+        if (id == null) {
+            return null;
+        }
+        return attractions.get(id.trim());
+    }
+
+    /**
+     * Finds an attraction by ID and prints the lookup result.
+     *
+     * <p>This public method is for demonstrations. It delegates the actual
+     * lookup to the silent package-private method and only adds logging.</p>
      *
      * @param id the identifier to look up
      * @return the matching attraction, or null when it is not registered
@@ -61,14 +80,14 @@ public class Park {
             return null;
         }
 
+        Attraction found = getAttractionById(id);
         String lookupId = id.trim();
-        Attraction found = attractions.get(lookupId);
         if (found == null) {
             System.out.println("Lookup " + lookupId + ": no attraction found.");
-            return null;
+        } else {
+            System.out.println("Lookup " + lookupId + ": found - "
+                    + found.getName() + ".");
         }
-
-        System.out.println("Lookup " + lookupId + ": found - " + found.getName() + ".");
         return found;
     }
 
