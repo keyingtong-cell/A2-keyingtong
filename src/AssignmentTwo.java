@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * Demonstrates the Person, Staff, Visitor, Attraction, Ride, Show, and Toilet
- * classes for Parts 1 and 2.
+ * classes for Parts 1, 2, and 3.
  */
 public class AssignmentTwo {
     public static void main(String[] args) {
@@ -103,5 +103,31 @@ public class AssignmentTwo {
         System.out.println("Final inspection status:");
         System.out.println(ride.getInspectionStatus());
         System.out.println(toilet.getInspectionStatus());
+
+        // Part 3 - FIFO waiting line.
+        System.out.println();
+        System.out.println("============================================================");
+        System.out.println("PART 3 - THE WAITING LINE");
+        System.out.println("============================================================");
+
+        Ride queueDemo = new Ride("R3", "Sky Swing", 2);
+        Visitor q1 = new Visitor("1301", "Ava Brooks", 12, "Child Day Pass");
+        Visitor q2 = new Visitor("1302", "Liam Reed", 35, "Adult Day Pass");
+        Visitor q3 = new Visitor("1303", "Sofia Kim", 19, "Student Pass");
+        Visitor q4 = new Visitor("1304", "Mia Chen", 12, "Child Day Pass");
+
+        queueDemo.joinWaitingLine(q1);
+        queueDemo.joinWaitingLine(q2);
+        queueDemo.joinWaitingLine(q3);
+        queueDemo.joinWaitingLine(q4);
+
+        System.out.println();
+        queueDemo.displayWaitingLine();
+
+        Visitor next = queueDemo.removeNextVisitor();
+        System.out.println("Next visitor: " + next.getName());
+
+        System.out.println();
+        queueDemo.displayWaitingLine();
     }
 }
