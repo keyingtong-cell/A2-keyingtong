@@ -5,9 +5,12 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 /**
- * Demonstrates the park system for Parts 1 through 7.
+ * Demonstrates the park system for Parts 1 through 8.
  */
 public class AssignmentTwo {
     public static void main(String[] args) {
@@ -172,7 +175,6 @@ public class AssignmentTwo {
         System.out.println("PART 5 - RUNNING CYCLES");
         System.out.println("============================================================");
 
-        // Stage 1 - successful Ride cycles.
         Ride ride5 = new Ride("R5", "Comet Coaster", 2);
         Staff rideOperator = new Staff("2501", "Jordan Lee", 29, "Ride Operator");
         ride5.assignOperator(rideOperator);
@@ -201,7 +203,6 @@ public class AssignmentTwo {
         int secondRideCycle = ride5.runCycle();
         System.out.println("Second ride cycle served " + secondRideCycle + " visitor(s).");
 
-        // Stage 2 - the three Ride refusal cases.
         int thirdRideCycle = ride5.runCycle();
         System.out.println("Third ride cycle served " + thirdRideCycle + " visitor(s).");
 
@@ -223,13 +224,11 @@ public class AssignmentTwo {
         int reopenedCycle = ride5.runCycle();
         System.out.println("Ride after reopening served " + reopenedCycle + " visitor(s).");
 
-        // Stage 3 - Ride final state.
         System.out.println();
         System.out.println("Ride final state:");
         System.out.println(ride5);
         ride5.displayVisitHistory();
 
-        // Stage 4 - Show performs even with an empty house.
         Show show5 = new Show("S5", "Moonlight Parade", 3);
         Staff showOperator = new Staff("2502", "Priya Shah", 41, "Show Operator");
         show5.assignOperator(showOperator);
@@ -380,5 +379,61 @@ public class AssignmentTwo {
         System.out.println("Attractions recovered from the corrupt file: "
                 + partial.getAttractionCount());
         partial.printState();
+
+        // Part 8 - concurrent operation.
+        System.out.println();
+        System.out.println("============================================================");
+        System.out.println("PART 8 - RUNNING THE PARK CONCURRENTLY");
+        System.out.println("============================================================");
+
+        Park concurrentPark = new Park();
+        Ride concurrentRide = new Ride("R8", "Comet Coaster", 2);
+        Show concurrentShow = new Show("S8", "Moonlight Show", 3);
+        Staff concurrentRideOperator = new Staff(
+                "2801", "Jordan Lee", 29, "Ride Operator");
+        Staff concurrentShowOperator = new Staff(
+                "2802", "Priya Shah", 41, "Show Operator");
+
+        concurrentRide.assignOperator(concurrentRideOperator);
+        concurrentShow.assignOperator(concurrentShowOperator);
+        concurrentPark.registerAttraction(concurrentRide);
+        concurrentPark.registerAttraction(concurrentShow);
+
+        for (int i = 1; i <= 6; i++) {
+            concurrentRide.joinWaitingLine(
+                    new Visitor("18" + i, "Rider " + i, 18 + i, "Day Pass"));
+        }
+        for (int i = 1; i <= 4; i++) {
+            concurrentShow.joinWaitingLine(
+                    new Visitor("19" + i, "Audience " + i, 18 + i, "Day Pass"));
+        }
+
+        System.out.println();
+        System.out.println("Starting two attraction tasks on a fixed thread pool of size 2.");
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        pool.execute(new AttractionTask(concurrentPark, concurrentRide, 3, 40));
+        pool.execute(new AttractionTask(concurrentPark, concurrentShow, 3, 40));
+        pool.shutdown();
+
+        try {
+            if (!pool.awaitTermination(10, TimeUnit.SECONDS)) {
+                pool.shutdownNow();
+            }
+        } catch (InterruptedException e) {
+            pool.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
+
+        System.out.println();
+        System.out.println("Ride seats served: " + concurrentRide.getHistoryCount());
+        System.out.println("Show seats served: " + concurrentShow.getHistoryCount());
+
+        int expectedTotal = concurrentRide.getHistoryCount()
+                + concurrentShow.getHistoryCount();
+        int reportedTotal = concurrentPark.getTotalServedSeats();
+
+        System.out.println("Expected park total: " + expectedTotal);
+        System.out.println("Reported park total: " + reportedTotal);
+        System.out.println("Shared total correct: " + (expectedTotal == reportedTotal));
     }
 }

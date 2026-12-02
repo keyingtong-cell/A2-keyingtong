@@ -15,12 +15,14 @@ import java.util.Set;
  */
 public class Park {
     private final Map<String, Attraction> attractions;
+    private int totalServedSeats;
 
     /**
      * Creates an empty park.
      */
     public Park() {
         this.attractions = new HashMap<>();
+        this.totalServedSeats = 0;
     }
 
     /**
@@ -127,10 +129,6 @@ public class Park {
     /**
      * Compares this park with another park for identical saved state.
      *
-     * <p>Two parks match when they have the same attraction IDs, concrete
-     * classes, batch sizes, cycle counts, operators, waiting lines, and visit
-     * histories.</p>
-     *
      * @param other the park to compare with
      * @return true when both parks hold the same state
      */
@@ -175,10 +173,34 @@ public class Park {
     }
 
     /**
-     * Prints the number of seats served by each attraction.
+     * Adds seats served by one attraction to the shared park-wide total.
      *
-     * <p>Every history entry counts as one seat, including repeat visits by the
-     * same visitor.</p>
+     * <p>This method is synchronized because the read-modify-write operation
+     * is not atomic when several worker threads update the same total.</p>
+     *
+     * @param seats the number of seats served in a cycle
+     * @throws IllegalArgumentException if seats is negative
+     */
+    public synchronized void addServedSeatsToParkTotal(int seats) {
+        if (seats < 0) {
+            throw new IllegalArgumentException("Served seats must not be negative.");
+        }
+        totalServedSeats += seats;
+        System.out.println("Park total + " + seats + " -> " + totalServedSeats
+                + " [" + Thread.currentThread().getName() + "]");
+    }
+
+    /**
+     * Returns the current park-wide served-seat total.
+     *
+     * @return the total seats served
+     */
+    public synchronized int getTotalServedSeats() {
+        return totalServedSeats;
+    }
+
+    /**
+     * Prints the number of seats served by each attraction.
      */
     public void printSeatReport() {
         System.out.println("Seats served by each attraction:");
