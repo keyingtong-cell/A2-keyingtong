@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * Demonstrates the Person, Staff, Visitor, Attraction, Ride, Show, and Toilet
- * classes for Parts 1, 2, and 3.
+ * classes for Parts 1 through 4.
  */
 public class AssignmentTwo {
     public static void main(String[] args) {
@@ -129,5 +129,38 @@ public class AssignmentTwo {
 
         System.out.println();
         queueDemo.displayWaitingLine();
+
+        // Part 4 - visit history and sorted views.
+        System.out.println();
+        System.out.println("============================================================");
+        System.out.println("PART 4 - THE VISIT HISTORY");
+        System.out.println("============================================================");
+
+        Show historyDemo = new Show("S4", "History Hall", 40);
+        Visitor h1 = new Visitor("1401", "Ava Brooks", 12, "Child Day Pass");
+        Visitor h2 = new Visitor("1402", "Liam Reed", 35, "Adult Day Pass");
+        Visitor h3 = new Visitor("1403", "Ava Brooks", 19, "Student Pass");
+        Visitor h4 = new Visitor("1404", "Mia Chen", 12, "Child Day Pass");
+
+        historyDemo.recordServedVisitor(h1);
+        historyDemo.recordServedVisitor(h2);
+        historyDemo.recordServedVisitor(h3);
+        historyDemo.recordServedVisitor(h4);
+        historyDemo.recordServedVisitor(h1); // Duplicate record: history allows repeats.
+
+        System.out.println();
+        historyDemo.displayVisitHistory();
+
+        Visitor probe = new Visitor("1402", "Liam Reed", 35, "Adult Day Pass");
+        boolean present = historyDemo.hasServed(probe);
+        System.out.println("Lookup result returned to the caller: " + present);
+
+        System.out.println("History size: " + historyDemo.getHistoryCount());
+
+        System.out.println();
+        historyDemo.displayVisitHistoryByAge();
+
+        System.out.println();
+        historyDemo.displayVisitHistoryByNameAndTicket();
     }
 }
