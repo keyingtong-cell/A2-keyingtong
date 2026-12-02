@@ -3,7 +3,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Demonstrates the park system for Parts 1 through 5.
+ * Demonstrates the park system for Parts 1 through 6.
  */
 public class AssignmentTwo {
     public static void main(String[] args) {
@@ -252,5 +252,45 @@ public class AssignmentTwo {
         System.out.println("Show after the empty performance:");
         System.out.println(show5);
         show5.displayVisitHistory();
+
+        // Part 6 - managing the park.
+        System.out.println();
+        System.out.println("============================================================");
+        System.out.println("PART 6 - MANAGING THE PARK");
+        System.out.println("============================================================");
+
+        Park park = new Park();
+        Ride riverside = new Ride("R6", "Riverside Rapids", 3);
+        Show sunset = new Show("S6", "Sunset Show", 50);
+        Show theatre = new Show("S6B", "Puppet Theatre", 25);
+
+        park.registerAttraction(riverside);
+        park.registerAttraction(sunset);
+        park.registerAttraction(theatre);
+        park.registerAttraction(new Show("R6", "Duplicate ID", 10)); // Must be rejected.
+
+        Visitor ava = new Visitor("1601", "Ava Brooks", 12, "Child Day Pass");
+        Visitor sameAva = new Visitor("1601", "Ava Brooks", 12, "Child Day Pass");
+        Visitor liam = new Visitor("1602", "Liam Reed", 35, "Adult Day Pass");
+        Visitor sofia = new Visitor("1603", "Sofia Kim", 19, "Student Pass");
+
+        riverside.recordServedVisitor(ava);
+        sunset.recordServedVisitor(sameAva);
+        sunset.recordServedVisitor(ava);
+        theatre.recordServedVisitor(liam);
+        theatre.recordServedVisitor(sofia);
+
+        System.out.println();
+        Attraction found = park.findAttraction("S6");
+        if (found != null) {
+            System.out.println("Found: " + found.getName()
+                    + " (" + found.getClass().getSimpleName() + ")");
+        }
+
+        System.out.println();
+        park.printSeatReport();
+
+        System.out.println();
+        park.printDistinctVisitorReport();
     }
 }
