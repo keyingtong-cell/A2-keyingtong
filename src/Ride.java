@@ -1,9 +1,9 @@
 /**
  * A ride in the park.
  *
- * <p>A ride is an attraction that can also be inspected. It inherits the shared
- * identity, queue, history, and operator state from {@link Attraction}, and
- * implements the inspection lifecycle through {@link Inspectable}.</p>
+ * <p>A ride is an attraction that can also be inspected. It may only run when
+ * an operator is present, at least one visitor is waiting, and it is not closed
+ * for inspection.</p>
  */
 public class Ride extends Attraction implements Inspectable {
     private boolean closedForInspection;
@@ -20,6 +20,25 @@ public class Ride extends Attraction implements Inspectable {
         super(id, name, batchSize);
         this.closedForInspection = false;
         this.lastInspectionResult = "No inspection recorded";
+    }
+
+    /**
+     * Returns why this ride cannot run, or null when it can.
+     *
+     * <p>The operator check is handled by {@link Attraction#runCycle()}; this
+     * method only supplies the ride-specific rules.</p>
+     *
+     * @return a refusal reason, or null when the ride may run
+     */
+    @Override
+    protected String getCannotRunReason() {
+        if (closedForInspection) {
+            return "it is closed for inspection";
+        }
+        if (getWaitingCount() == 0) {
+            return "no visitors are waiting";
+        }
+        return null;
     }
 
     /**

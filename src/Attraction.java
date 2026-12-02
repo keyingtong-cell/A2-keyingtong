@@ -6,12 +6,11 @@ import java.util.Queue;
 
 /**
  * Holds the state, operator management, waiting-line operations, visit
- * history, and sorted history views shared by every attraction.
+ * history, and the shared run-cycle template for every attraction.
  *
- * <p>Ride and Show both need an identifier, a name, a batch size, a waiting
- * line, a visit history, an operator, and a cycle counter. Those common parts
- * are defined here once. The class is abstract because the park only contains
- * concrete attractions such as Ride and Show.</p>
+ * <p>Ride and Show share this state and workflow. The only part that differs is
+ * the rule deciding whether an attraction may run, which subclasses provide
+ * through {@link #getCannotRunReason()}.</p>
  */
 public abstract class Attraction {
     private final String id;
@@ -294,11 +293,58 @@ public abstract class Attraction {
     }
 
     /**
-     * Returns a one-line summary of the attraction.
+     * Runs one cycle using the shared template.
      *
-     * <p>The concrete class name is included, so Ride and Show inherit this
-     * method and automatically print Ride[...] or Show[...] without overriding
-     * it.</p>
+     * <p>The operator check, batch limit, history recording, cycle counter, and
+     * reporting are identical for every attraction. Only the refusal rule is
+     * supplied by the concrete subclass through
+     * {@link #getCannotRunReason()}.</p>
+     *
+     * @return the number of visitors served in this cycle
+     */
+    public final int runCycle() {
+        if (operator == null) {
+            System.out.println(name + " refused to run: no operator is assigned.");
+            return 0;
+        }
+
+        String reason = getCannotRunReason();
+        if (reason != null) {
+            System.out.println(name + " refused to run: " + reason + ".");
+            return 0;
+        }
+
+        List<Visitor> served = new ArrayList<>();
+        while (served.size() < batchSize && !waitingLine.isEmpty()) {
+            Visitor visitor = waitingLine.poll();
+            visitHistory.add(visitor);
+            served.add(visitor);
+        }
+
+        cycleCount++;
+        System.out.println(name + " completed cycle " + cycleCount + ".");
+        if (served.isEmpty()) {
+            System.out.println("  The cycle ran with an empty batch and still counts.");
+        } else {
+            System.out.println("  Served " + served.size()
+                    + " visitor(s) from the front of the line:");
+            for (Visitor visitor : served) {
+                System.out.println("    - " + visitor);
+            }
+        }
+
+        return served.size();
+    }
+
+    /**
+     * Returns the reason this attraction cannot run right now.
+     *
+     * @return a refusal reason, or null when the attraction may run
+     */
+    protected abstract String getCannotRunReason();
+
+    /**
+     * Returns a one-line summary of the attraction.
      *
      * @return the attraction summary
      */
