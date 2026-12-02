@@ -3,8 +3,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Demonstrates the Person, Staff, Visitor, Attraction, Ride, Show, and Toilet
- * classes for Parts 1 through 4.
+ * Demonstrates the park system for Parts 1 through 5.
  */
 public class AssignmentTwo {
     public static void main(String[] args) {
@@ -162,5 +161,96 @@ public class AssignmentTwo {
 
         System.out.println();
         historyDemo.displayVisitHistoryByNameAndTicket();
+
+        // Part 5 - running cycles.
+        System.out.println();
+        System.out.println("============================================================");
+        System.out.println("PART 5 - RUNNING CYCLES");
+        System.out.println("============================================================");
+
+        // Stage 1 - successful Ride cycles.
+        Ride ride5 = new Ride("R5", "Comet Coaster", 2);
+        Staff rideOperator = new Staff("2501", "Jordan Lee", 29, "Ride Operator");
+        ride5.assignOperator(rideOperator);
+
+        Visitor r1 = new Visitor("1501", "Ava Brooks", 12, "Child Day Pass");
+        Visitor r2 = new Visitor("1502", "Liam Reed", 35, "Adult Day Pass");
+        Visitor r3 = new Visitor("1503", "Sofia Kim", 19, "Student Pass");
+        Visitor r4 = new Visitor("1504", "Mia Chen", 12, "Child Day Pass");
+
+        ride5.joinWaitingLine(r1);
+        ride5.joinWaitingLine(r2);
+        ride5.joinWaitingLine(r3);
+        ride5.joinWaitingLine(r4);
+
+        System.out.println();
+        System.out.println("Ride before its first cycle:");
+        System.out.println(ride5);
+
+        int firstRideCycle = ride5.runCycle();
+        System.out.println("First ride cycle served " + firstRideCycle + " visitor(s).");
+
+        System.out.println();
+        ride5.displayWaitingLine();
+        ride5.displayVisitHistory();
+
+        int secondRideCycle = ride5.runCycle();
+        System.out.println("Second ride cycle served " + secondRideCycle + " visitor(s).");
+
+        // Stage 2 - the three Ride refusal cases.
+        int thirdRideCycle = ride5.runCycle();
+        System.out.println("Third ride cycle served " + thirdRideCycle + " visitor(s).");
+
+        Visitor r5 = new Visitor("1505", "Noah Patel", 22, "Adult Day Pass");
+        ride5.joinWaitingLine(r5);
+        ride5.removeOperator();
+
+        int noOperatorCycle = ride5.runCycle();
+        System.out.println("Ride without an operator served " + noOperatorCycle + " visitor(s).");
+
+        ride5.assignOperator(rideOperator);
+        ride5.startInspection();
+
+        int closedCycle = ride5.runCycle();
+        System.out.println("Ride while closed served " + closedCycle + " visitor(s).");
+
+        ride5.finishInspection();
+
+        int reopenedCycle = ride5.runCycle();
+        System.out.println("Ride after reopening served " + reopenedCycle + " visitor(s).");
+
+        // Stage 3 - Ride final state.
+        System.out.println();
+        System.out.println("Ride final state:");
+        System.out.println(ride5);
+        ride5.displayVisitHistory();
+
+        // Stage 4 - Show performs even with an empty house.
+        Show show5 = new Show("S5", "Moonlight Parade", 3);
+        Staff showOperator = new Staff("2502", "Priya Shah", 41, "Show Operator");
+        show5.assignOperator(showOperator);
+
+        Visitor s1 = new Visitor("1511", "Ava Brooks", 12, "Child Day Pass");
+        Visitor s2 = new Visitor("1512", "Liam Reed", 35, "Adult Day Pass");
+        Visitor s3 = new Visitor("1513", "Sofia Kim", 19, "Student Pass");
+
+        show5.joinWaitingLine(s1);
+        show5.joinWaitingLine(s2);
+        show5.joinWaitingLine(s3);
+
+        int firstShowCycle = show5.runCycle();
+        System.out.println("First show cycle served " + firstShowCycle + " visitor(s).");
+
+        System.out.println();
+        System.out.println("Show after its first performance:");
+        System.out.println(show5);
+
+        int emptyShowCycle = show5.runCycle();
+        System.out.println("Empty show cycle served " + emptyShowCycle + " visitor(s).");
+
+        System.out.println();
+        System.out.println("Show after the empty performance:");
+        System.out.println(show5);
+        show5.displayVisitHistory();
     }
 }
