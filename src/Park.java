@@ -110,6 +110,71 @@ public class Park {
     }
 
     /**
+     * Prints every registered attraction using its toString() method.
+     */
+    public void printState() {
+        System.out.println("Park state (" + attractions.size() + " attraction(s)):");
+        if (attractions.isEmpty()) {
+            System.out.println("  [empty park]");
+            return;
+        }
+
+        for (Attraction attraction : attractions.values()) {
+            System.out.println("  " + attraction);
+        }
+    }
+
+    /**
+     * Compares this park with another park for identical saved state.
+     *
+     * <p>Two parks match when they have the same attraction IDs, concrete
+     * classes, batch sizes, cycle counts, operators, waiting lines, and visit
+     * histories.</p>
+     *
+     * @param other the park to compare with
+     * @return true when both parks hold the same state
+     */
+    public boolean hasSameStateAs(Park other) {
+        if (other == null || attractions.size() != other.attractions.size()) {
+            return false;
+        }
+
+        for (String id : attractions.keySet()) {
+            Attraction mine = attractions.get(id);
+            Attraction theirs = other.attractions.get(id);
+            if (theirs == null) {
+                return false;
+            }
+            if (mine.getClass() != theirs.getClass()) {
+                return false;
+            }
+            if (mine.getBatchSize() != theirs.getBatchSize()
+                    || mine.getCycleCount() != theirs.getCycleCount()) {
+                return false;
+            }
+
+            Staff myOperator = mine.getOperator();
+            Staff otherOperator = theirs.getOperator();
+            if (myOperator == null) {
+                if (otherOperator != null) {
+                    return false;
+                }
+            } else if (!myOperator.equals(otherOperator)) {
+                return false;
+            }
+
+            if (!mine.getWaitingVisitors().equals(theirs.getWaitingVisitors())) {
+                return false;
+            }
+            if (!mine.getVisitHistory().equals(theirs.getVisitHistory())) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * Prints the number of seats served by each attraction.
      *
      * <p>Every history entry counts as one seat, including repeat visits by the

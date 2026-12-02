@@ -1,9 +1,13 @@
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 /**
- * Demonstrates the park system for Parts 1 through 6.
+ * Demonstrates the park system for Parts 1 through 7.
  */
 public class AssignmentTwo {
     public static void main(String[] args) {
@@ -292,5 +296,89 @@ public class AssignmentTwo {
 
         System.out.println();
         park.printDistinctVisitorReport();
+
+        // Part 7 - backup and restore.
+        System.out.println();
+        System.out.println("============================================================");
+        System.out.println("PART 7 - BACKUP AND RESTORE");
+        System.out.println("============================================================");
+
+        Ride backupRide = new Ride("R7", "Thunder Run", 2);
+        Show backupShow = new Show("S7", "Starlight Live", 10);
+        Staff backupRideOperator = new Staff("2701", "Jordan Lee", 29, "Ride Operator");
+        Staff backupShowOperator = new Staff("2702", "Priya Shah", 41, "Show Operator");
+
+        backupRide.assignOperator(backupRideOperator);
+        backupShow.assignOperator(backupShowOperator);
+
+        Visitor br1 = new Visitor("1701", "Ava Brooks", 12, "Child Day Pass");
+        Visitor br2 = new Visitor("1702", "Liam Reed", 35, "Adult Day Pass");
+        Visitor br3 = new Visitor("1703", "Sofia Kim", 19, "Student Pass");
+        Visitor br4 = new Visitor("1704", "Mia Chen", 12, "Child Day Pass");
+        Visitor bs1 = new Visitor("1711", "Ethan Cole", 12, "Child Day Pass");
+        Visitor bs2 = new Visitor("1712", "Noah Patel", 22, "Adult Day Pass");
+
+        backupRide.joinWaitingLine(br1);
+        backupRide.joinWaitingLine(br2);
+        backupRide.joinWaitingLine(br3);
+        backupRide.joinWaitingLine(br4);
+        backupShow.joinWaitingLine(bs1);
+        backupShow.joinWaitingLine(bs2);
+
+        backupRide.runCycle();
+        backupShow.runCycle();
+
+        Park original = new Park();
+        original.registerAttraction(backupRide);
+        original.registerAttraction(backupShow);
+
+        System.out.println();
+        System.out.println("Original park before saving:");
+        original.printState();
+
+        File backup = new File("park-backup.txt");
+        if (!ParkIO.save(original, backup)) {
+            System.out.println("Restore skipped because the save failed.");
+            return;
+        }
+
+        Park restored = ParkIO.load(backup);
+        System.out.println();
+        System.out.println("Restored park:");
+        restored.printState();
+
+        System.out.println();
+        System.out.println("Restored state matches original: "
+                + original.hasSameStateAs(restored));
+
+        System.out.println();
+        System.out.println("Attempting to load a missing file:");
+        Park empty = ParkIO.load(new File("park-missing.txt"));
+        System.out.println("Attractions in the missing-file result: "
+                + empty.getAttractionCount());
+
+        File corrupt = new File("park-corrupt.txt");
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(corrupt))) {
+            writer.write("ATTRACTION,RIDE,R99,Test Ride,3,0");
+            writer.newLine();
+            writer.write("QUEUE,R99,1991,Valid Visitor,20,Day Pass");
+            writer.newLine();
+            writer.write("ATTRACTION,SHOW,S99,Incomplete Record");
+            writer.newLine();
+            writer.write("QUEUE,R99,1992,Bad Age,not-a-number,Day Pass");
+            writer.newLine();
+            writer.write("ALIEN,unexpected,record");
+            writer.newLine();
+        } catch (IOException e) {
+            System.out.println("Could not create the corrupt demo file: " + e.getMessage());
+            return;
+        }
+
+        System.out.println();
+        System.out.println("Attempting to load a corrupted file:");
+        Park partial = ParkIO.load(corrupt);
+        System.out.println("Attractions recovered from the corrupt file: "
+                + partial.getAttractionCount());
+        partial.printState();
     }
 }
