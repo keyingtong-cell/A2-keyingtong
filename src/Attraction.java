@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.Queue;
 
 /**
- * Holds the state, operator management, and waiting-line operations shared by
- * every attraction.
+ * Holds the state, operator management, waiting-line operations, and visit
+ * history shared by every attraction.
  *
  * <p>Ride and Show both need an identifier, a name, a batch size, a waiting
  * line, a visit history, an operator, and a cycle counter. Those common parts
@@ -192,6 +192,76 @@ public abstract class Attraction {
     }
 
     /**
+     * Records a visitor in the visit history.
+     *
+     * <p>A repeat visit creates another record, so the same visitor may appear
+     * more than once.</p>
+     *
+     * @param visitor the visitor being served
+     * @throws IllegalArgumentException if the visitor is null
+     */
+    public void recordServedVisitor(Visitor visitor) {
+        if (visitor == null) {
+            throw new IllegalArgumentException("Visitor must not be null.");
+        }
+
+        visitHistory.add(visitor);
+        System.out.println("Recorded " + visitor.getName()
+                + " in the visit history of " + name + ".");
+    }
+
+    /**
+     * Checks whether a visitor is present in the visit history.
+     *
+     * <p>The check uses the equality rule inherited from {@link Person}: two
+     * visitors represent the same person when they have the same concrete type
+     * and the same ID.</p>
+     *
+     * @param visitor the visitor to look for
+     * @return true when the visitor appears in the history
+     * @throws IllegalArgumentException if the visitor is null
+     */
+    public boolean hasServed(Visitor visitor) {
+        if (visitor == null) {
+            throw new IllegalArgumentException("Visitor must not be null.");
+        }
+
+        boolean found = visitHistory.contains(visitor);
+        System.out.println("History check at " + name + ": " + visitor.getName()
+                + (found ? " is present." : " is not present."));
+        return found;
+    }
+
+    /**
+     * Returns the number of records in the visit history.
+     *
+     * <p>A repeat visit adds another record, so this is also the number of
+     * visitor seats served.</p>
+     *
+     * @return the history size
+     */
+    public int getHistoryCount() {
+        return visitHistory.size();
+    }
+
+    /**
+     * Displays the visit history in service order.
+     */
+    public void displayVisitHistory() {
+        System.out.println("Visit history at " + name + " in service order:");
+        if (visitHistory.isEmpty()) {
+            System.out.println("  [empty]");
+            return;
+        }
+
+        int position = 1;
+        for (Visitor visitor : visitHistory) {
+            System.out.println("  " + position + ". " + visitor);
+            position++;
+        }
+    }
+
+    /**
      * Returns a one-line summary of the attraction.
      *
      * <p>The concrete class name is included, so Ride and Show inherit this
@@ -208,6 +278,7 @@ public abstract class Attraction {
                 + ", Batch=" + batchSize
                 + ", Operator=" + operatorName
                 + ", Waiting=" + waitingLine.size()
+                + ", History=" + visitHistory.size()
                 + ", Cycles=" + cycleCount + "]";
     }
 }
