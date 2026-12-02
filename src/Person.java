@@ -1,3 +1,5 @@
+import java.util.Objects;
+
 /**
  * Stores the identity details shared by every person in the park.
  *
@@ -66,6 +68,41 @@ public abstract class Person {
      */
     public int getAge() {
         return age;
+    }
+
+    /**
+     * Compares this person with another object for equality.
+     *
+     * <p>Two objects represent the same person only when they have the same
+     * concrete type and the same ID. A staff member and a visitor with the same
+     * ID are therefore not equal.</p>
+     *
+     * @param other the object to compare with
+     * @return true when both objects represent the same person
+     */
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) {
+            return true;
+        }
+        if (other == null || getClass() != other.getClass()) {
+            return false;
+        }
+        Person person = (Person) other;
+        return id.equals(person.id);
+    }
+
+    /**
+     * Returns a hash code that is consistent with {@link #equals(Object)}.
+     *
+     * <p>The ID alone is used because it is the only field compared by
+     * {@code equals}.</p>
+     *
+     * @return a hash code based on the person's ID
+     */
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
     }
 
     /**
