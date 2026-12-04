@@ -5,32 +5,52 @@ import java.util.List;
 import java.util.Queue;
 
 /**
- * Holds the state, operator management, waiting-line operations, visit
- * history, and the shared run-cycle template for every attraction.
- *
- * <p>Ride and Show share this state and workflow. The only part that differs is
- * the rule deciding whether an attraction may run, which subclasses provide
- * through {@link #getCannotRunReason()}.</p>
+ * Holds all shared state and the run-cycle template for every attraction.
  */
 public abstract class Attraction {
+    private static final int DEFAULT_PRICE = 0;
+    private static final int DEFAULT_MIN_AGE = 0;
+    private static final int DEFAULT_MAX_AGE = 0;
+
     private final String id;
     private final String name;
     private final int batchSize;
+    private final int ticketPrice;
+    private final int minimumAge;
+    private final int maximumAge;
     private final Queue<Visitor> waitingLine;
     private final List<Visitor> visitHistory;
     private Staff operator;
     private int cycleCount;
 
     /**
-     * Creates an attraction and prepares its shared collections.
-     *
-     * @param id the unique attraction identifier
-     * @param name the attraction name
-     * @param batchSize the maximum number of visitors served per cycle
-     * @throws IllegalArgumentException if the ID or name is blank, or the batch
-     *         size is not positive
+     * Creates an attraction with default price and age limits.
      */
     protected Attraction(String id, String name, int batchSize) {
+        this(id, name, batchSize, DEFAULT_PRICE, DEFAULT_MIN_AGE, DEFAULT_MAX_AGE);
+    }
+
+    /**
+     * Creates an attraction with default maximum age.
+     */
+    protected Attraction(String id, String name, int batchSize,
+            int ticketPrice, int minimumAge) {
+        this(id, name, batchSize, ticketPrice, minimumAge, DEFAULT_MAX_AGE);
+    }
+
+    /**
+     * Creates an attraction with explicit price and age limits.
+     *
+     * @param id the unique identifier
+     * @param name the attraction name
+     * @param batchSize the maximum visitors served per cycle
+     * @param ticketPrice the ticket price
+     * @param minimumAge the minimum age, or 0 for no minimum
+     * @param maximumAge the maximum age, or 0 for no maximum
+     * @throws IllegalArgumentException if an argument is invalid
+     */
+    protected Attraction(String id, String name, int batchSize,
+            int ticketPrice, int minimumAge, int maximumAge) {
         if (id == null || id.trim().isEmpty()) {
             throw new IllegalArgumentException("Attraction ID must not be null or blank.");
         }
@@ -40,68 +60,62 @@ public abstract class Attraction {
         if (batchSize <= 0) {
             throw new IllegalArgumentException("Batch size must be greater than zero.");
         }
+        if (ticketPrice < 0) {
+            throw new IllegalArgumentException("Ticket price must not be negative.");
+        }
+        if (minimumAge < 0) {
+            throw new IllegalArgumentException("Minimum age must not be negative.");
+        }
+        if (maximumAge < 0) {
+            throw new IllegalArgumentException("Maximum age must not be negative.");
+        }
+        if (maximumAge > 0 && maximumAge < minimumAge) {
+            throw new IllegalArgumentException(
+                    "Maximum age must not be less than minimum age.");
+        }
 
         this.id = id.trim();
         this.name = name.trim();
         this.batchSize = batchSize;
+        this.ticketPrice = ticketPrice;
+        this.minimumAge = minimumAge;
+        this.maximumAge = maximumAge;
         this.waitingLine = new ArrayDeque<>();
         this.visitHistory = new ArrayList<>();
     }
 
-    /**
-     * Returns the unique attraction identifier.
-     *
-     * @return the identifier
-     */
     public String getId() {
         return id;
     }
 
-    /**
-     * Returns the attraction name.
-     *
-     * @return the name
-     */
     public String getName() {
         return name;
     }
 
-    /**
-     * Returns the maximum number of visitors served in one cycle.
-     *
-     * @return the batch size
-     */
     public int getBatchSize() {
         return batchSize;
     }
 
-    /**
-     * Returns how many cycles this attraction has completed.
-     *
-     * @return the cycle count
-     */
+    public int getTicketPrice() {
+        return ticketPrice;
+    }
+
+    public int getMinimumAge() {
+        return minimumAge;
+    }
+
+    public int getMaximumAge() {
+        return maximumAge;
+    }
+
     public int getCycleCount() {
         return cycleCount;
     }
 
-    /**
-     * Returns the staff member currently operating this attraction.
-     *
-     * @return the operator, or null when no operator is assigned
-     */
     public Staff getOperator() {
         return operator;
     }
 
-    /**
-     * Assigns a staff member to operate this attraction.
-     *
-     * <p>If the same staff member is already assigned, no change is made and
-     * the method reports that fact.</p>
-     *
-     * @param operator the staff member to assign
-     * @throws IllegalArgumentException if the operator is null
-     */
     public void assignOperator(Staff operator) {
         if (operator == null) {
             throw new IllegalArgumentException("Operator must not be null.");
@@ -115,11 +129,6 @@ public abstract class Attraction {
         System.out.println(operator.getName() + " now operates " + name + ".");
     }
 
-    /**
-     * Removes the current operator, if one is assigned.
-     *
-     * @return the removed operator, or null when there was no operator
-     */
     public Staff removeOperator() {
         if (operator == null) {
             System.out.println("No operator is assigned to " + name + ".");
@@ -132,15 +141,19 @@ public abstract class Attraction {
         return removed;
     }
 
-    /**
-     * Adds a visitor to the back of the waiting line.
-     *
-     * @param visitor the visitor joining the line
-     * @throws IllegalArgumentException if the visitor is null
-     */
     public void joinWaitingLine(Visitor visitor) {
         if (visitor == null) {
             throw new IllegalArgumentException("Visitor must not be null.");
+        }
+        if (visitor.getAge() < minimumAge) {
+            System.out.println(visitor.getName() + " cannot join the line at "
+                    + name + ": minimum age is " + minimumAge + ".");
+            return;
+        }
+        if (maximumAge > 0 && visitor.getAge() > maximumAge) {
+            System.out.println(visitor.getName() + " cannot join the line at "
+                    + name + ": maximum age is " + maximumAge + ".");
+            return;
         }
 
         waitingLine.offer(visitor);
@@ -148,11 +161,6 @@ public abstract class Attraction {
                 + " (waiting: " + waitingLine.size() + ").");
     }
 
-    /**
-     * Removes and returns the visitor at the front of the waiting line.
-     *
-     * @return the next visitor, or null when the line is empty
-     */
     public Visitor removeNextVisitor() {
         if (waitingLine.isEmpty()) {
             System.out.println("No visitor can leave the line at " + name
@@ -165,9 +173,6 @@ public abstract class Attraction {
         return visitor;
     }
 
-    /**
-     * Displays every waiting visitor in arrival order.
-     */
     public void displayWaitingLine() {
         System.out.println("Waiting line at " + name + " (" + waitingLine.size() + "):");
         if (waitingLine.isEmpty()) {
@@ -182,36 +187,14 @@ public abstract class Attraction {
         }
     }
 
-    /**
-     * Returns the number of visitors currently waiting in line.
-     *
-     * @return the waiting-line size
-     */
     public int getWaitingCount() {
         return waitingLine.size();
     }
 
-    /**
-     * Returns a copy of the waiting line in arrival order.
-     *
-     * <p>The returned list is a snapshot, not the internal queue. Callers may
-     * modify it without affecting the attraction's stored state.</p>
-     *
-     * @return a new list containing the waiting visitors
-     */
     public List<Visitor> getWaitingVisitors() {
         return new ArrayList<>(waitingLine);
     }
 
-    /**
-     * Records a visitor in the visit history.
-     *
-     * <p>A repeat visit creates another record, so the same visitor may appear
-     * more than once.</p>
-     *
-     * @param visitor the visitor being served
-     * @throws IllegalArgumentException if the visitor is null
-     */
     public void recordServedVisitor(Visitor visitor) {
         if (visitor == null) {
             throw new IllegalArgumentException("Visitor must not be null.");
@@ -222,17 +205,6 @@ public abstract class Attraction {
                 + " in the visit history of " + name + ".");
     }
 
-    /**
-     * Checks whether a visitor is present in the visit history.
-     *
-     * <p>The check uses the equality rule inherited from {@link Person}: two
-     * visitors represent the same person when they have the same concrete type
-     * and the same ID.</p>
-     *
-     * @param visitor the visitor to look for
-     * @return true when the visitor appears in the history
-     * @throws IllegalArgumentException if the visitor is null
-     */
     public boolean hasServed(Visitor visitor) {
         if (visitor == null) {
             throw new IllegalArgumentException("Visitor must not be null.");
@@ -244,42 +216,19 @@ public abstract class Attraction {
         return found;
     }
 
-    /**
-     * Returns the number of records in the visit history.
-     *
-     * <p>A repeat visit adds another record, so this is also the number of
-     * visitor seats served.</p>
-     *
-     * @return the history size
-     */
     public int getHistoryCount() {
         return visitHistory.size();
     }
 
-    /**
-     * Returns a copy of the visit history in service order.
-     *
-     * <p>The returned list is a snapshot, not the internal list. Callers may
-     * sort or modify it without affecting the attraction's stored state.</p>
-     *
-     * @return a new list containing the visit history
-     */
     public List<Visitor> getVisitHistory() {
         return new ArrayList<>(visitHistory);
     }
 
-    /**
-     * Displays the visit history in service order.
-     */
     public void displayVisitHistory() {
         System.out.println("Visit history at " + name + " in service order:");
         printHistory(visitHistory);
     }
 
-    /**
-     * Displays the visit history ordered by age without changing the stored
-     * service order.
-     */
     public void displayVisitHistoryByAge() {
         List<Visitor> ordered = new ArrayList<>(visitHistory);
         Collections.sort(ordered);
@@ -287,10 +236,6 @@ public abstract class Attraction {
         printHistory(ordered);
     }
 
-    /**
-     * Displays the visit history ordered by name, then ticket type, without
-     * changing the stored service order.
-     */
     public void displayVisitHistoryByNameAndTicket() {
         List<Visitor> ordered = new ArrayList<>(visitHistory);
         Collections.sort(ordered, new VisitorNameTicketComparator());
@@ -298,11 +243,6 @@ public abstract class Attraction {
         printHistory(ordered);
     }
 
-    /**
-     * Prints history records with numbering, or [empty] when there are none.
-     *
-     * @param visitors the history records to print
-     */
     private void printHistory(List<Visitor> visitors) {
         if (visitors.isEmpty()) {
             System.out.println("  [empty]");
@@ -316,16 +256,6 @@ public abstract class Attraction {
         }
     }
 
-    /**
-     * Runs one cycle using the shared template.
-     *
-     * <p>The operator check, batch limit, history recording, cycle counter, and
-     * reporting are identical for every attraction. Only the refusal rule is
-     * supplied by the concrete subclass through
-     * {@link #getCannotRunReason()}.</p>
-     *
-     * @return the number of visitors served in this cycle
-     */
     public final int runCycle() {
         if (operator == null) {
             System.out.println(name + " refused to run: no operator is assigned.");
@@ -339,7 +269,6 @@ public abstract class Attraction {
         }
 
         List<Visitor> served = new ArrayList<>();
-        // The two conditions cap this batch at batchSize and stop before polling an empty queue.
         while (served.size() < batchSize && !waitingLine.isEmpty()) {
             Visitor visitor = waitingLine.poll();
             visitHistory.add(visitor);
@@ -361,55 +290,20 @@ public abstract class Attraction {
         return served.size();
     }
 
-    /**
-     * Returns the reason this attraction cannot run right now.
-     *
-     * @return a refusal reason, or null when the attraction may run
-     */
     protected abstract String getCannotRunReason();
 
-    /**
-     * Restores an operator while loading a backup.
-     *
-     * <p>Package-private because this restore path is only for ParkIO; normal
-     * callers should use assignOperator().</p>
-     *
-     * @param operator the operator to restore
-     */
     void restoreOperator(Staff operator) {
         this.operator = operator;
     }
 
-    /**
-     * Restores one waiting visitor while loading a backup.
-     *
-     * <p>Package-private because this restore path is only for ParkIO.</p>
-     *
-     * @param visitor the waiting visitor to restore
-     */
     void restoreWaitingVisitor(Visitor visitor) {
         waitingLine.offer(visitor);
     }
 
-    /**
-     * Restores one history record while loading a backup.
-     *
-     * <p>Package-private because this restore path is only for ParkIO.</p>
-     *
-     * @param visitor the history visitor to restore
-     */
     void restoreHistoryVisitor(Visitor visitor) {
         visitHistory.add(visitor);
     }
 
-    /**
-     * Restores the saved cycle count while loading a backup.
-     *
-     * <p>Package-private because this restore path is only for ParkIO.</p>
-     *
-     * @param cycleCount the saved cycle count
-     * @throws IllegalArgumentException if the cycle count is negative
-     */
     void restoreCycleCount(int cycleCount) {
         if (cycleCount < 0) {
             throw new IllegalArgumentException("Cycle count must not be negative.");
@@ -417,20 +311,18 @@ public abstract class Attraction {
         this.cycleCount = cycleCount;
     }
 
-    /**
-     * Returns a one-line summary of the attraction.
-     *
-     * @return the attraction summary
-     */
     @Override
     public String toString() {
         String operatorName = operator == null ? "none" : operator.getName();
         return getClass().getSimpleName() + "[ID=" + id
                 + ", Name=" + name
                 + ", Batch=" + batchSize
+                + ", Price=" + ticketPrice
+                + ", MinAge=" + minimumAge
+                + ", MaxAge=" + maximumAge
                 + ", Operator=" + operatorName
                 + ", Waiting=" + waitingLine.size()
                 + ", History=" + visitHistory.size()
                 + ", Cycles=" + cycleCount + "]";
     }
-} 
+}

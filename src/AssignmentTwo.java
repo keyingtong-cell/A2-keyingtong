@@ -2,32 +2,387 @@ import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.util.ArrayList; 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Scanner;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 /**
-  Demonstrates the park system for Parts 1 through 8.
+ * Runs an interactive menu for the theme park system and its eight-part demo.
  */
 public class AssignmentTwo {
     /**
-    Prevents this demonstration-only class from being instantiated.
+     * Prevents this demonstration-only class from being instantiated.
      */
     private AssignmentTwo() {
     }
 
     /**
-    Demonstrates all eight parts of the theme park system.
-    
-    <p>The console output is the only display for this demonstration, so each
-    part prints its own heading, actions, and results.</p>
-    
-    @param args command-line arguments (not used)
+     * Starts the interactive menu.
+     *
+     * <p>Options 1-9 and 11-14 operate the park interactively, option 10 runs
+     * all eight demonstration parts, and option 0 exits.</p>
+     *
+     * @param args command-line arguments (not used)
      */
     public static void main(String[] args) {
+        Park park = new Park();
+        List<Visitor> visitors = new ArrayList<>();
+        List<Staff> staffList = new ArrayList<>();
+
+        // Initial staff: 5 members.
+        Staff s1 = new Staff("2001", "Jordan Lee", 29, "Ride Operator");
+        Staff s2 = new Staff("2002", "Priya Shah", 41, "Show Operator");
+        Staff s3 = new Staff("2003", "Mia Chen", 34, "Ride Operator");
+        Staff s4 = new Staff("2004", "Noah Patel", 22, "Attendant");
+        Staff s5 = new Staff("2005", "Sofia Kim", 27, "Safety Inspector");
+
+        staffList.add(s1);
+        staffList.add(s2);
+        staffList.add(s3);
+        staffList.add(s4);
+        staffList.add(s5);
+
+        // Initial visitors: 8 visitors.
+        Visitor v1 = new Visitor("1001", "Ava Brooks", 12, "Child Day Pass");
+        Visitor v2 = new Visitor("1002", "Liam Reed", 35, "Adult Day Pass");
+        Visitor v3 = new Visitor("1003", "Ethan Cole", 12, "Child Day Pass");
+        Visitor v4 = new Visitor("1004", "Maya Singh", 19, "Student Pass");
+        Visitor v5 = new Visitor("1005", "Noah Patel", 22, "Adult Day Pass");
+        Visitor v6 = new Visitor("1006", "Grace Liu", 45, "Adult Day Pass");
+        Visitor v7 = new Visitor("1007", "Jack Wu", 8, "Child Day Pass");
+        Visitor v8 = new Visitor("1008", "Emma Ross", 28, "Adult Day Pass");
+
+        visitors.add(v1);
+        visitors.add(v2);
+        visitors.add(v3);
+        visitors.add(v4);
+        visitors.add(v5);
+        visitors.add(v6);
+        visitors.add(v7);
+        visitors.add(v8);
+
+        // Attractions: 3 Rides and 2 Shows.
+        Ride r1 = new Ride("R1", "Thunder Run", 4, 45, 10, 60);
+        r1.assignOperator(s1);
+        park.registerAttraction(r1);
+
+        Ride r2 = new Ride("R2", "Sky Swing", 2, 30, 8, 0);
+        r2.assignOperator(s3);
+        park.registerAttraction(r2);
+
+        Ride r3 = new Ride("R3", "Comet Coaster", 3, 50, 12, 65);
+        r3.assignOperator(s5);
+        park.registerAttraction(r3);
+
+        Show sh1 = new Show("S1", "Starlight Live", 30, 25, 0, 0);
+        sh1.assignOperator(s2);
+        park.registerAttraction(sh1);
+
+        Show sh2 = new Show("S2", "Puppet Theatre", 15, 15, 0, 0);
+        sh2.assignOperator(s4);
+        park.registerAttraction(sh2);
+
+        // Initial queues.
+        r1.joinWaitingLine(v1);
+        r1.joinWaitingLine(v2);
+
+        // Jack is 8, below R1's minimum age of 10: this logs a refusal.
+        r1.joinWaitingLine(v7);
+
+        r2.joinWaitingLine(v3);
+        r2.joinWaitingLine(v4);
+        r2.joinWaitingLine(v5);
+
+        r3.joinWaitingLine(v6);
+
+        // Jack can join S1 because its minimum and maximum ages are both 0.
+        sh1.joinWaitingLine(v7);
+        sh1.joinWaitingLine(v8);
+
+        System.out.println("Initial park state loaded: 5 staff, 8 visitors, "
+                + "5 attractions (queues and restrictions in place).");
+
+        Scanner scanner = new Scanner(System.in);
+
+        while (true) {
+            System.out.println("=== THEME PARK BACKBONE SYSTEM ===");
+            System.out.println("1 Add visitor");
+            System.out.println("2 Add staff");
+            System.out.println("3 Add attraction");
+            System.out.println("4 Assign operator");
+            System.out.println("5 Queue visitor");
+            System.out.println("6 Run attraction");
+            System.out.println("7 Safety inspection");
+            System.out.println("8 View state");
+            System.out.println("9 Reports");
+            System.out.println("10 Run all eight demos");
+            System.out.println("11 View people");
+            System.out.println("12 View attractions");
+            System.out.println("13 Save park");
+            System.out.println("14 Load park");
+            System.out.println("0 Exit");
+
+            String choice = scanner.nextLine().trim();
+
+            switch (choice) {
+                case "1": {
+                    System.out.print("ID: ");
+                    String id = scanner.nextLine().trim();
+                    System.out.print("Name: ");
+                    String name = scanner.nextLine().trim();
+                    System.out.print("Age: ");
+                    String ageText = scanner.nextLine().trim();
+                    System.out.print("Ticket: ");
+                    String ticket = scanner.nextLine().trim();
+
+                    try {
+                        Visitor visitor = new Visitor(id, name,
+                                Integer.parseInt(ageText), ticket);
+                        visitors.add(visitor);
+                        System.out.println("Visitor added: " + visitor);
+                    } catch (IllegalArgumentException e) {
+                        System.out.println("Add failed: " + e.getMessage());
+                    }
+                    break;
+                }
+
+                case "2": {
+                    System.out.print("ID: ");
+                    String id = scanner.nextLine().trim();
+                    System.out.print("Name: ");
+                    String name = scanner.nextLine().trim();
+                    System.out.print("Age: ");
+                    String ageText = scanner.nextLine().trim();
+                    System.out.print("Position: ");
+                    String position = scanner.nextLine().trim();
+
+                    try {
+                        Staff staff = new Staff(id, name,
+                                Integer.parseInt(ageText), position);
+                        staffList.add(staff);
+                        System.out.println("Staff added: " + staff);
+                    } catch (IllegalArgumentException e) {
+                        System.out.println("Add failed: " + e.getMessage());
+                    }
+                    break;
+                }
+
+                case "3": {
+                    System.out.print("Type (Ride/Show): ");
+                    String type = scanner.nextLine().trim();
+                    System.out.print("ID: ");
+                    String id = scanner.nextLine().trim();
+                    System.out.print("Name: ");
+                    String name = scanner.nextLine().trim();
+                    System.out.print("Batch size: ");
+                    String batchText = scanner.nextLine().trim();
+                    System.out.print("Price: ");
+                    String priceText = scanner.nextLine().trim();
+                    System.out.print("Minimum age: ");
+                    String minimumAgeText = scanner.nextLine().trim();
+                    System.out.print("Maximum age (0 = none): ");
+                    String maximumAgeText = scanner.nextLine().trim();
+
+                    if (!type.equalsIgnoreCase("Ride")
+                            && !type.equalsIgnoreCase("Show")) {
+                        System.out.println("Unknown attraction type: " + type);
+                        break;
+                    }
+
+                    try {
+                        int batchSize = Integer.parseInt(batchText);
+                        int ticketPrice = Integer.parseInt(priceText);
+                        int minimumAge = Integer.parseInt(minimumAgeText);
+                        int maximumAge = Integer.parseInt(maximumAgeText);
+
+                        Attraction attraction;
+                        if (type.equalsIgnoreCase("Ride")) {
+                            attraction = new Ride(id, name, batchSize,
+                                    ticketPrice, minimumAge, maximumAge);
+                        } else {
+                            attraction = new Show(id, name, batchSize,
+                                    ticketPrice, minimumAge, maximumAge);
+                        }
+                        park.registerAttraction(attraction);
+                    } catch (IllegalArgumentException e) {
+                        System.out.println("Add failed: " + e.getMessage());
+                    }
+                    break;
+                }
+
+                case "4": {
+                    System.out.print("Attraction ID: ");
+                    String attractionId = scanner.nextLine().trim();
+                    System.out.print("Staff ID: ");
+                    String staffId = scanner.nextLine().trim();
+
+                    Attraction attraction = park.findAttraction(attractionId);
+                    Staff operator = findStaff(staffList, staffId);
+
+                    if (attraction == null || operator == null) {
+                        System.out.println("Not found: check the IDs.");
+                    } else {
+                        attraction.assignOperator(operator);
+                    }
+                    break;
+                }
+
+                case "5": {
+                    System.out.print("Attraction ID: ");
+                    String attractionId = scanner.nextLine().trim();
+                    System.out.print("Visitor ID: ");
+                    String visitorId = scanner.nextLine().trim();
+
+                    Attraction attraction = park.findAttraction(attractionId);
+                    Visitor visitor = findVisitor(visitors, visitorId);
+
+                    if (attraction == null || visitor == null) {
+                        System.out.println("Not found: check the IDs.");
+                    } else {
+                        attraction.joinWaitingLine(visitor);
+                    }
+                    break;
+                }
+
+                case "6": {
+                    System.out.print("Attraction ID: ");
+                    String attractionId = scanner.nextLine().trim();
+                    Attraction attraction = park.findAttraction(attractionId);
+
+                    if (attraction == null) {
+                        System.out.println("Attraction not found: " + attractionId);
+                    } else {
+                        attraction.runCycle();
+                    }
+                    break;
+                }
+
+                case "7": {
+                    System.out.print("Attraction ID: ");
+                    String attractionId = scanner.nextLine().trim();
+                    Attraction attraction = park.findAttraction(attractionId);
+
+                    if (attraction == null) {
+                        System.out.println("Attraction not found: " + attractionId);
+                        break;
+                    }
+                    if (!(attraction instanceof Inspectable)) {
+                        System.out.println("This attraction cannot be inspected.");
+                        break;
+                    }
+
+                    Inspectable inspectable = (Inspectable) attraction;
+                    try {
+                        inspectable.startInspection();
+                        System.out.println("Inspection in progress. Press Enter to finish.");
+                        scanner.nextLine();
+                        inspectable.finishInspection();
+                    } catch (RuntimeException e) {
+                        System.out.println("Inspection failed: " + e.getMessage());
+                    }
+                    break;
+                }
+
+                case "8": {
+                    System.out.print("Attraction ID: ");
+                    String attractionId = scanner.nextLine().trim();
+                    Attraction attraction = park.findAttraction(attractionId);
+
+                    if (attraction == null) {
+                        System.out.println("Attraction not found: " + attractionId);
+                    } else {
+                        System.out.println(attraction);
+                        attraction.displayWaitingLine();
+                        attraction.displayVisitHistory();
+                    }
+                    break;
+                }
+
+                case "9": {
+                    park.printSeatReport();
+                    park.printDistinctVisitorReport();
+                    break;
+                }
+
+                case "11": {
+                    System.out.println("Staff members (" + staffList.size() + "):");
+                    for (Staff staff : staffList) {
+                        System.out.println("  " + staff);
+                    }
+
+                    System.out.println("Visitors (" + visitors.size() + "):");
+                    for (Visitor visitor : visitors) {
+                        System.out.println("  " + visitor);
+                    }
+                    break;
+                }
+
+                case "12": {
+                    for (Attraction attraction : park.getAttractions()) {
+                        System.out.println(attraction);
+                        attraction.displayWaitingLine();
+                    }
+                    break;
+                }
+
+                case "13": {
+                    ParkIO.save(park, new File("park-backup.txt"));
+                    break;
+                }
+
+                case "14": {
+                    park = ParkIO.load(new File("park-backup.txt"));
+                    park.printState();
+                    break;
+                }
+
+                case "10": {
+                    demoPart1();
+                    demoPart2();
+                    demoPart3();
+                    demoPart4();
+                    demoPart5();
+                    demoPart6();
+                    demoPart7();
+                    demoPart8();
+                    break;
+                }
+
+                case "0":
+                    scanner.close();
+                    return;
+
+                default:
+                    System.out.println("Unknown option: " + choice);
+                    break;
+            }
+        }
+    }
+
+    private static Visitor findVisitor(List<Visitor> visitors, String id) {
+        for (Visitor visitor : visitors) {
+            if (visitor.getId().equals(id)) {
+                return visitor;
+            }
+        }
+        return null;
+    }
+
+    private static Staff findStaff(List<Staff> staffList, String id) {
+        for (Staff staff : staffList) {
+            if (staff.getId().equals(id)) {
+                return staff;
+            }
+        }
+        return null;
+    }
+
+    /** Runs the Part 1 demonstration. */
+    private static void demoPart1() {
         System.out.println("============================================================");
         System.out.println("PART 1 - MODELLING THE PARK'S PEOPLE");
         System.out.println("============================================================");
@@ -86,8 +441,10 @@ public class AssignmentTwo {
         } catch (IllegalArgumentException e) {
             System.out.println("Invalid visitor rejected: " + e.getMessage());
         }
+    }
 
-        // Part 2 - attractions, operators, and inspection.
+    /** Runs the Part 2 demonstration. */
+    private static void demoPart2() {
         System.out.println();
         System.out.println("============================================================");
         System.out.println("PART 2 - MODELLING THE PARK'S ATTRACTIONS");
@@ -123,8 +480,10 @@ public class AssignmentTwo {
         System.out.println("Final inspection status:");
         System.out.println(ride.getInspectionStatus());
         System.out.println(toilet.getInspectionStatus());
+    }
 
-        // Part 3 - FIFO waiting line.
+    /** Runs the Part 3 demonstration. */
+    private static void demoPart3() {
         System.out.println();
         System.out.println("============================================================");
         System.out.println("PART 3 - THE WAITING LINE");
@@ -149,8 +508,10 @@ public class AssignmentTwo {
 
         System.out.println();
         queueDemo.displayWaitingLine();
+    }
 
-        // Part 4 - visit history and sorted views.
+    /** Runs the Part 4 demonstration. */
+    private static void demoPart4() {
         System.out.println();
         System.out.println("============================================================");
         System.out.println("PART 4 - THE VISIT HISTORY");
@@ -166,7 +527,7 @@ public class AssignmentTwo {
         historyDemo.recordServedVisitor(h2);
         historyDemo.recordServedVisitor(h3);
         historyDemo.recordServedVisitor(h4);
-        historyDemo.recordServedVisitor(h1); // Duplicate record: history allows repeats.
+        historyDemo.recordServedVisitor(h1);
 
         System.out.println();
         historyDemo.displayVisitHistory();
@@ -182,8 +543,10 @@ public class AssignmentTwo {
 
         System.out.println();
         historyDemo.displayVisitHistoryByNameAndTicket();
+    }
 
-        // Part 5 - running cycles.
+    /** Runs the Part 5 demonstration. */
+    private static void demoPart5() {
         System.out.println();
         System.out.println("============================================================");
         System.out.println("PART 5 - RUNNING CYCLES");
@@ -269,8 +632,10 @@ public class AssignmentTwo {
         System.out.println("Show after the empty performance:");
         System.out.println(show5);
         show5.displayVisitHistory();
+    }
 
-        // Part 6 - managing the park.
+    /** Runs the Part 6 demonstration. */
+    private static void demoPart6() {
         System.out.println();
         System.out.println("============================================================");
         System.out.println("PART 6 - MANAGING THE PARK");
@@ -284,7 +649,7 @@ public class AssignmentTwo {
         park.registerAttraction(riverside);
         park.registerAttraction(sunset);
         park.registerAttraction(theatre);
-        park.registerAttraction(new Show("R6", "Duplicate ID", 10)); // Must be rejected.
+        park.registerAttraction(new Show("R6", "Duplicate ID", 10));
 
         Visitor ava = new Visitor("1601", "Ava Brooks", 12, "Child Day Pass");
         Visitor sameAva = new Visitor("1601", "Ava Brooks", 12, "Child Day Pass");
@@ -309,8 +674,10 @@ public class AssignmentTwo {
 
         System.out.println();
         park.printDistinctVisitorReport();
+    }
 
-        // Part 7 - backup and restore.
+    /** Runs the Part 7 demonstration. */
+    private static void demoPart7() {
         System.out.println();
         System.out.println("============================================================");
         System.out.println("PART 7 - BACKUP AND RESTORE");
@@ -372,7 +739,7 @@ public class AssignmentTwo {
 
         File corrupt = new File("park-corrupt.txt");
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(corrupt))) {
-            writer.write("ATTRACTION,RIDE,R99,Test Ride,3,0");
+            writer.write("ATTRACTION,RIDE,R99,Test Ride,3,45,10,60,0");
             writer.newLine();
             writer.write("QUEUE,R99,1991,Valid Visitor,20,Day Pass");
             writer.newLine();
@@ -393,8 +760,10 @@ public class AssignmentTwo {
         System.out.println("Attractions recovered from the corrupt file: "
                 + partial.getAttractionCount());
         partial.printState();
+    }
 
-        // Part 8 - concurrent operation.
+    /** Runs the Part 8 demonstration. */
+    private static void demoPart8() {
         System.out.println();
         System.out.println("============================================================");
         System.out.println("PART 8 - RUNNING THE PARK CONCURRENTLY");

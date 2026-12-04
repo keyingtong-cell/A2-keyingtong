@@ -7,11 +7,6 @@ import java.util.Set;
 
 /**
  * Manages all attractions in the park and reports park-wide visitor statistics.
- *
- * <p>Attractions are indexed by ID in a {@link HashMap}, so lookup is direct
- * instead of scanning a list. Distinct visitors are collected in a
- * {@link HashSet}, so the same person is counted only once even after several
- * visits.</p>
  */
 public class Park {
     private final Map<String, Attraction> attractions;
@@ -29,8 +24,7 @@ public class Park {
      * Registers an attraction under its unique identifier.
      *
      * @param attraction the attraction to register
-     * @return true when the attraction was registered, false when its ID is
-     *         already in use
+     * @return true when registered, false when the ID is already used
      * @throws IllegalArgumentException if the attraction is null
      */
     public boolean registerAttraction(Attraction attraction) {
@@ -55,11 +49,8 @@ public class Park {
     /**
      * Looks up an attraction without printing anything.
      *
-     * <p>Package-private so ParkIO can restore records without filling the
-     * console with lookup messages.</p>
-     *
      * @param id the identifier to look up
-     * @return the matching attraction, or null when it is not registered
+     * @return the matching attraction, or null when not registered
      */
     Attraction getAttractionById(String id) {
         if (id == null) {
@@ -71,11 +62,8 @@ public class Park {
     /**
      * Finds an attraction by ID and prints the lookup result.
      *
-     * <p>This public method is for demonstrations. It delegates the actual
-     * lookup to the silent package-private method and only adds logging.</p>
-     *
      * @param id the identifier to look up
-     * @return the matching attraction, or null when it is not registered
+     * @return the matching attraction, or null when not registered
      */
     public Attraction findAttraction(String id) {
         if (id == null) {
@@ -147,6 +135,8 @@ public class Park {
                 return false;
             }
             if (mine.getBatchSize() != theirs.getBatchSize()
+                    || mine.getTicketPrice() != theirs.getTicketPrice()
+                    || mine.getMinimumAge() != theirs.getMinimumAge()
                     || mine.getCycleCount() != theirs.getCycleCount()) {
                 return false;
             }
@@ -175,9 +165,6 @@ public class Park {
     /**
      * Adds seats served by one attraction to the shared park-wide total.
      *
-     * <p>This method is synchronized because the read-modify-write operation
-     * is not atomic when several worker threads update the same total.</p>
-     *
      * @param seats the number of seats served in a cycle
      * @throws IllegalArgumentException if seats is negative
      */
@@ -185,7 +172,6 @@ public class Park {
         if (seats < 0) {
             throw new IllegalArgumentException("Served seats must not be negative.");
         }
-        // totalServedSeats += seats is a read-modify-write sequence, not atomic; concurrent updates can lose counts, so this method must be synchronized.
         totalServedSeats += seats;
         System.out.println("Park total + " + seats + " -> " + totalServedSeats
                 + " [" + Thread.currentThread().getName() + "]");
