@@ -58,6 +58,7 @@ public class AttractionTask implements Runnable {
             park.addServedSeatsToParkTotal(served);
 
             try {
+             // Sleep is not business logic; it widens the interleaving window so the console shows real concurrent execution.   
                 Thread.sleep(pauseMillis);
             } catch (InterruptedException e) {
                 System.out.println("[" + threadName

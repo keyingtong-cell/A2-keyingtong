@@ -185,6 +185,7 @@ public class Park {
         if (seats < 0) {
             throw new IllegalArgumentException("Served seats must not be negative.");
         }
+        // totalServedSeats += seats is a read-modify-write sequence, not atomic; concurrent updates can lose counts, so this method must be synchronized.
         totalServedSeats += seats;
         System.out.println("Park total + " + seats + " -> " + totalServedSeats
                 + " [" + Thread.currentThread().getName() + "]");

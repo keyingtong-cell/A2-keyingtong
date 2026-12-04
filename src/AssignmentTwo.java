@@ -2,7 +2,7 @@ import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.util.ArrayList;
+import java.util.ArrayList; 
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -10,22 +10,22 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Demonstrates the park system for Parts 1 through 8.
+  Demonstrates the park system for Parts 1 through 8.
  */
 public class AssignmentTwo {
     /**
-     * Prevents this demonstration-only class from being instantiated.
+    Prevents this demonstration-only class from being instantiated.
      */
     private AssignmentTwo() {
     }
 
     /**
-     * Demonstrates all eight parts of the theme park system.
-     *
-     * <p>The console output is the only display for this demonstration, so each
-     * part prints its own heading, actions, and results.</p>
-     *
-     * @param args command-line arguments (not used)
+    Demonstrates all eight parts of the theme park system.
+    
+    <p>The console output is the only display for this demonstration, so each
+    part prints its own heading, actions, and results.</p>
+    
+    @param args command-line arguments (not used)
      */
     public static void main(String[] args) {
         System.out.println("============================================================");

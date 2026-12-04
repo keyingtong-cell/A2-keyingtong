@@ -339,6 +339,7 @@ public abstract class Attraction {
         }
 
         List<Visitor> served = new ArrayList<>();
+        // The two conditions cap this batch at batchSize and stop before polling an empty queue.
         while (served.size() < batchSize && !waitingLine.isEmpty()) {
             Visitor visitor = waitingLine.poll();
             visitHistory.add(visitor);
@@ -432,4 +433,4 @@ public abstract class Attraction {
                 + ", History=" + visitHistory.size()
                 + ", Cycles=" + cycleCount + "]";
     }
-}
+} 

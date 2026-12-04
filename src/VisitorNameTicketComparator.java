@@ -14,7 +14,7 @@ public class VisitorNameTicketComparator implements Comparator<Visitor> {
     public VisitorNameTicketComparator() {
     }
 
-    /**
+    /** 
      * Compares two visitors by name, then ticket type, then ID.
      *
      * @param first the first visitor

@@ -25,6 +25,8 @@ public abstract class Person {
         if (id == null || id.isEmpty()) {
             throw new IllegalArgumentException("ID must not be null or empty.");
         }
+
+        // Use character-range checks: IDs may contain digits only, so any character outside '0' to '9' (letters and spaces included) is rejected here.
         for (int i = 0; i < id.length(); i++) {
             char character = id.charAt(i);
             if (character < '0' || character > '9') {
@@ -85,6 +87,8 @@ public abstract class Person {
         if (this == other) {
             return true;
         }
+
+        // Use getClass(), not instanceof: a Staff and a Visitor with the same ID are different people, so the concrete type must match too.
         if (other == null || getClass() != other.getClass()) {
             return false;
         }

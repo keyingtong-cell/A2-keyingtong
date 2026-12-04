@@ -1,10 +1,11 @@
 /**
  * A park visitor with a ticket type, ordered naturally by age.
- *
+ *    
+ * 
  * <p>Visitors are sorted by age in ascending order. When two visitors have the
  * same age, their IDs are compared so that the ordering is deterministic and
  * consistent with equals().</p>
- */
+ */ 
 public class Visitor extends Person implements Comparable<Visitor> {
     private final String ticketType;
 
